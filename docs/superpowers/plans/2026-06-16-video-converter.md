@@ -465,7 +465,7 @@ export function parseFfprobe(json: string, sizeBytes: number): VideoMetadata {
 export function assertAllowed(meta: VideoMetadata, cfg: Config): void {
   if (!meta.videoCodec || meta.width <= 0 || meta.height <= 0) throw errNotVideo();
   if (meta.durationSec > cfg.maxDurationSec) throw errTooLong(cfg.maxDurationSec, meta.durationSec);
-  if (meta.width * meta.height > cfg.maxPixels) throw errTooManyPixels(meta.width, meta.height);
+  if (meta.width * meta.height > cfg.maxPixels) throw errTooManyPixels(meta.width, meta.height, cfg.maxPixels);
 }
 
 export async function probeFile(path: string, cfg: Config): Promise<VideoMetadata> {
@@ -1401,7 +1401,7 @@ export function uploadRoute(app: FastifyInstance, cfg: Config, uploads: UploadSt
     try {
       await pipeline(data.file, createWriteStream(tmp));
       if (data.file.truncated) {
-        const e = errTooLarge(Math.round(cfg.maxFileSize / 1_048_576));
+        const e = errTooLarge(cfg.maxFileSize);
         return reply.code(e.httpStatus).send({ code: e.code, message: e.userMessage });
       }
       const meta = await probeFile(tmp, cfg);
