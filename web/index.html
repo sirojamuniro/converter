@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Video Converter</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Video Converter</h1>
+      <p class="note">Files are not stored. Your result is deleted after download or ~30 minutes.</p>
+      <div id="drop" class="drop">Drag a video here, or <label class="link">browse<input id="file" type="file" accept="video/*" hidden /></label> (max 200&nbsp;MB)</div>
+      <section id="detected" hidden></section>
+      <section id="options" hidden>
+        <label>Format
+          <select id="preset"></select>
+        </label>
+        <label>Resolution
+          <select id="resolution"></select>
+        </label>
+        <p id="upscaleWarning" class="warn" hidden>Enlarging adds size, not real detail.</p>
+        <p class="note">Conversion may take from a few seconds to a few minutes.</p>
+        <button id="convert">Convert</button>
+      </section>
+      <section id="progress" hidden>
+        <div class="bar"><div id="fill"></div></div>
+        <p id="status"></p>
+      </section>
+      <section id="result" hidden>
+        <a id="download" class="button">Download</a>
+        <button id="again">Convert again (same file)</button>
+      </section>
+      <p id="error" class="error" hidden></p>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
