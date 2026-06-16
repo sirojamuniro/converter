@@ -19,5 +19,7 @@ describe("loadConfig", () => {
   it("keeps a non-empty ACCESS_PASSWORD", () => {
     const cfg = loadConfig({ ACCESS_PASSWORD: "secret" });
     expect(cfg.accessPassword).toBe("secret");
+    expect(cfg.port).toBe(3000);
+    expect(cfg.concurrency).toBe(1);
   });
 });

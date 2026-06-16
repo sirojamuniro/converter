@@ -9,14 +9,14 @@ export class AppError extends Error {
   }
 }
 
-export const errTooLarge = (limitMb: number) =>
-  new AppError("FILE_TOO_LARGE", 413, `File is too large. Maximum is ${limitMb} MB.`);
+export const errTooLarge = (limitBytes: number) =>
+  new AppError("FILE_TOO_LARGE", 413, `File is too large. Maximum is ${Math.round(limitBytes / 1_048_576)} MB.`);
 export const errNotVideo = () =>
   new AppError("NOT_VIDEO", 422, "This file has no playable video stream, or the format is not supported.");
 export const errTooLong = (limitSec: number, actualSec: number) =>
   new AppError("TOO_LONG", 422, `Video is ${Math.round(actualSec)}s; maximum is ${limitSec}s. Trim it and try again.`);
-export const errTooManyPixels = (w: number, h: number) =>
-  new AppError("RESOLUTION_TOO_HIGH", 422, `Source resolution ${w}x${h} exceeds the allowed maximum (3840x2160).`);
+export const errTooManyPixels = (w: number, h: number, maxPixels: number) =>
+  new AppError("RESOLUTION_TOO_HIGH", 422, `Source resolution ${w}x${h} exceeds the allowed maximum of ${maxPixels} pixels.`);
 export const errBadOption = (msg: string) =>
   new AppError("BAD_OPTION", 400, msg);
 export const errBusy = () =>
