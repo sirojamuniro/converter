@@ -8,7 +8,7 @@ import { allowedOptions } from "../options.js";
 import { AppError, errTooLarge } from "../errors.js";
 
 export function uploadRoute(app: FastifyInstance, cfg: Config, uploads: UploadStore) {
-  app.post("/api/upload", async (req, reply) => {
+  app.post("/api/upload", { config: { rateLimit: { max: cfg.rateLimitMax, timeWindow: cfg.rateLimitWindowMs } } }, async (req, reply) => {
     const data = await req.file({ limits: { fileSize: cfg.maxFileSize } });
     if (!data) return reply.code(400).send({ code: "NO_FILE", message: "No file uploaded." });
     const tmp = uploads.tempPath();

@@ -17,6 +17,7 @@ async function main() {
   const shutdown = async () => {
     stopJanitor();
     await app.close();
+    await deps.jobs.shutdown().catch(() => {}); // cancel running ffmpeg before wiping WORK_DIR
     await clearWorkDir(cfg).catch(() => {});
     process.exit(0);
   };

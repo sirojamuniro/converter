@@ -26,7 +26,7 @@ describe("JobManager", () => {
     cleanup.push(dir);
     const target = resolveTarget({ preset: "mp4_h264", resolution: "keep" }, meta, cfg);
 
-    const job = jm.enqueue("u1", path, target, meta);
+    const job = jm.enqueue("ip1", "u1", path, target, meta);
     const final = await new Promise<string>((resolve) => {
       const off = jm.subscribe(job.id, (j) => {
         if (j.state === "done" || j.state === "error") { off(); resolve(j.state); }
@@ -46,7 +46,8 @@ describe("JobManager", () => {
     const { dir, path } = await makeSampleMp4();
     cleanup.push(dir);
     const target = resolveTarget({ preset: "mp4_h265", resolution: "1080" }, meta, cfg);
-    jm.enqueue("u1", path, target, meta); // fills the single slot
-    expect(() => jm.enqueue("u2", path, target, meta)).toThrow(/busy/i);
+    jm.enqueue("ipA", "u1", path, target, meta); // fills the single slot
+    // Different IP so the rejection is from the global queue bound, not the per-IP guard.
+    expect(() => jm.enqueue("ipB", "u2", path, target, meta)).toThrow(/busy/i);
   });
 });

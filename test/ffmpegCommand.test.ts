@@ -24,7 +24,7 @@ describe("buildFfmpegArgs", () => {
     expect(a).toContain("-c:v libx264");
     expect(a).toContain("-crf 23");
     expect(a).toContain("flags=lanczos");
-    expect(a).toContain("trunc(ow/2)*2:720");
+    expect(a).toContain("scale=-2:720");
   });
   it("h265 uses libx265 preset fast CRF 28", () => {
     const a = args({ preset: "mp4_h265", resolution: "1080" }).join(" ");

@@ -9,6 +9,7 @@ import { AppError, errUnknownJob, errLowDisk } from "../errors.js";
 export function convertRoute(app: FastifyInstance, cfg: Config, uploads: UploadStore, jobs: JobManager) {
   app.post<{ Body: { uploadId: string; preset: string; resolution: string } }>(
     "/api/convert",
+    { config: { rateLimit: { max: cfg.rateLimitMax, timeWindow: cfg.rateLimitWindowMs } } },
     async (req, reply) => {
       const { uploadId, preset, resolution } = req.body ?? ({} as never);
       const up = uploads.get(uploadId);
@@ -19,7 +20,7 @@ export function convertRoute(app: FastifyInstance, cfg: Config, uploads: UploadS
         if (free < cfg.maxFileSize * cfg.diskHeadroomFactor) {
           const e = errLowDisk(); return reply.code(e.httpStatus).send({ code: e.code, message: e.userMessage });
         }
-        const job = jobs.enqueue(uploadId, up.path, target, up.meta);
+        const job = jobs.enqueue(req.ip, uploadId, up.path, target, up.meta);
         return reply.send({ jobId: job.id });
       } catch (e) {
         if (e instanceof AppError) return reply.code(e.httpStatus).send({ code: e.code, message: e.userMessage });

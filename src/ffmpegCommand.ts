@@ -2,9 +2,13 @@ import type { Config } from "./config.js";
 import type { ResolvedTarget, VideoMetadata } from "./types.js";
 
 // Returns the scale filter string, or null when height === "keep".
+// `-2` lets ffmpeg compute a width that preserves aspect ratio AND is divisible
+// by 2 (required by most encoders). Do NOT reference `ow` here — a width
+// expression that references the output width is self-referential and ffmpeg
+// rejects it ("Width expression cannot be self-referencing").
 function scaleFilter(height: number | "keep"): string | null {
   if (height === "keep") return null;
-  return `scale=trunc(ow/2)*2:${height}:flags=lanczos`;
+  return `scale=-2:${height}:flags=lanczos`;
 }
 
 export function buildFfmpegArgs(
@@ -23,7 +27,8 @@ export function buildFfmpegArgs(
     const sc = scale ? `,${scale}` : "";
     // single-graph palette: split -> palettegen -> paletteuse
     const vf = `fps=${fps}${sc},split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse`;
-    return [...pre, ...progress, "-an", "-vf", vf, output];
+    // GIF gets its own hard duration cap (its size/CPU cost scales badly with length).
+    return [...pre, ...progress, "-an", "-t", String(cfg.gifMaxDurationSec), "-vf", vf, output];
   }
 
   const vf = scale ? ["-vf", scale] : [];

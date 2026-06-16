@@ -10,7 +10,13 @@ export function downloadRoute(app: FastifyInstance, jobs: JobManager) {
     if (!job || job.state !== "done" || !job.outputPath) {
       const e = errUnknownJob(); return reply.code(e.httpStatus).send({ code: e.code, message: e.userMessage });
     }
-    const { size } = await stat(job.outputPath); // file kept until TTL → re-downloadable
+    let size: number;
+    try {
+      ({ size } = await stat(job.outputPath)); // file kept until TTL → re-downloadable
+    } catch {
+      // Output vanished (TTL race, manual delete, disk error) → consistent 410, not a bare 500.
+      const e = errUnknownJob(); return reply.code(e.httpStatus).send({ code: e.code, message: e.userMessage });
+    }
     reply.header("Content-Disposition", `attachment; filename="${job.outputName}"`);
     reply.header("Content-Length", String(size));
     reply.type("application/octet-stream");

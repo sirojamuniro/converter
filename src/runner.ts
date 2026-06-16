@@ -25,11 +25,13 @@ export function runFfmpeg(args: string[], opts: RunOptions): RunHandle {
     }
   };
 
+  let killTimer: NodeJS.Timeout | undefined;
   const timer = setTimeout(() => {
     timedOut = true;
     killGroup("SIGTERM");
-    setTimeout(() => killGroup("SIGKILL"), 3000);
+    killTimer = setTimeout(() => killGroup("SIGKILL"), 3000); // escalate only if SIGTERM is ignored
   }, opts.timeoutMs);
+  const clearTimers = () => { clearTimeout(timer); if (killTimer) clearTimeout(killTimer); };
 
   child.stdout.on("data", (b: Buffer) => {
     const pct = tracker.push(b.toString());
@@ -38,9 +40,9 @@ export function runFfmpeg(args: string[], opts: RunOptions): RunHandle {
   child.stderr.on("data", (b: Buffer) => { stderr += b.toString(); if (stderr.length > 8192) stderr = stderr.slice(-8192); });
 
   const promise = new Promise<void>((resolve, reject) => {
-    child.on("error", (e) => { clearTimeout(timer); reject(e); });
+    child.on("error", (e) => { clearTimers(); reject(e); });
     child.on("close", (code) => {
-      clearTimeout(timer);
+      clearTimers();
       if (timedOut) return reject(new Error("Conversion timed out."));
       if (code === 0) { opts.onProgress?.(100); return resolve(); }
       reject(new Error(`ffmpeg exited ${code}: ${stderr.slice(-500)}`));
