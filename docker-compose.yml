@@ -12,13 +12,15 @@ services:
       JOB_TIMEOUT_MS: "2400000"
       JOB_TTL_MS: "1800000"
       ACCESS_PASSWORD: "${ACCESS_PASSWORD:-}"
-    tmpfs:
-      - /work:size=1500m       # optional; remove if RAM is tight (2GB box)
-    deploy:
-      resources:
-        limits:
-          cpus: "1.5"
-          memory: 1700m
+    volumes:
+      # Ephemeral scratch on DISK (cleared by the app on boot). NOT tmpfs — tmpfs is
+      # RAM-backed and would compete with ffmpeg for memory on a 2GB box.
+      - work:/work
+    # Resource caps that `docker compose up` actually honors (top-level keys).
+    # The `deploy.resources` block is Swarm-only and silently ignored by compose up.
+    mem_limit: 1500m
+    memswap_limit: 1500m       # no swap blow-through
+    cpus: 1.5
     expose: ["3000"]
 
   caddy:
@@ -34,5 +36,6 @@ services:
     depends_on: ["app"]
 
 volumes:
+  work:
   caddy_data:
   caddy_config:
