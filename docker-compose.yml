@@ -1,7 +1,7 @@
 services:
   app:
     build: .
-    init: true                 # reap orphaned ffmpeg children
+    init: true
     restart: unless-stopped
     environment:
       PORT: "3000"
@@ -13,29 +13,13 @@ services:
       JOB_TTL_MS: "1800000"
       ACCESS_PASSWORD: "${ACCESS_PASSWORD:-}"
     volumes:
-      # Ephemeral scratch on DISK (cleared by the app on boot). NOT tmpfs — tmpfs is
-      # RAM-backed and would compete with ffmpeg for memory on a 2GB box.
       - work:/work
-    # Resource caps that `docker compose up` actually honors (top-level keys).
-    # The `deploy.resources` block is Swarm-only and silently ignored by compose up.
     mem_limit: 1500m
-    memswap_limit: 1500m       # no swap blow-through
+    memswap_limit: 1500m
     cpus: 1.5
-    expose: ["3000"]
-
-  caddy:
-    image: caddy:2
-    restart: unless-stopped
-    ports: ["8080:80", "8443:443"]
-    environment:
-      DOMAIN: "${DOMAIN:?set DOMAIN}"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on: ["app"]
+    # Buka port 3000 HANYA untuk localhost (VPS) agar aman
+    ports:
+      - "127.0.0.1:3000:3000"
 
 volumes:
   work:
-  caddy_data:
-  caddy_config:
