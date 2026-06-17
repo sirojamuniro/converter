@@ -1,0 +1,7 @@
+node_modules
+dist
+public
+.work
+.git
+docs
+test
