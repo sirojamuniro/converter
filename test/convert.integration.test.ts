@@ -49,6 +49,9 @@ describe("conversion engine (real ffmpeg)", () => {
     { preset: "webm_vp9", ext: "webm", vcodec: "vp9" },
     { preset: "mov_h264", ext: "mov", vcodec: "h264" },
     { preset: "gif", ext: "gif", vcodec: "gif" },
+    { preset: "shopee", ext: "mp4", vcodec: "h264" },
+    { preset: "tiktok", ext: "mp4", vcodec: "h264" },
+    { preset: "instagram", ext: "mp4", vcodec: "h264" },
   ];
 
   for (const c of cases) {
@@ -64,4 +67,40 @@ describe("conversion engine (real ffmpeg)", () => {
       expect(v!.codec_name).toBe(c.vcodec);
     });
   }
+
+  it("successfully converts a landscape video to vertical (916_blur) with sharpening using complex filters", async () => {
+    const { dir, path } = await makeSampleMp4();
+    cleanup.push(dir);
+    const out = join(dir, "vertical.mp4");
+    const target = resolveTarget(
+      { preset: "shopee", resolution: "360", aspectRatio: "916_blur", sharpen: "light" },
+      meta,
+      cfg,
+    );
+    const args = buildFfmpegArgs(path, out, target, meta, cfg);
+    await runFfmpeg(args, { timeoutMs: 60_000, totalSec: 2 }).promise;
+    const streams = (await probeStreams(out)).streams;
+    const v = streams.find((s) => s.codec_type === "video");
+    expect(v).toBeTruthy();
+    expect(v!.codec_name).toBe("h264");
+    // Target width is 360, height is 360 * 16 / 9 = 640
+    expect(v!.height).toBe(640);
+  });
+
+  it("successfully converts a video using custom frame rate (fps) and custom target bitrate (bitrateMbps)", async () => {
+    const { dir, path } = await makeSampleMp4();
+    cleanup.push(dir);
+    const out = join(dir, "custom_fps_bitrate.mp4");
+    const target = resolveTarget(
+      { preset: "mp4_h264", resolution: "360", fps: "30", bitrateMbps: "5" },
+      meta,
+      cfg,
+    );
+    const args = buildFfmpegArgs(path, out, target, meta, cfg);
+    await runFfmpeg(args, { timeoutMs: 60_000, totalSec: 2 }).promise;
+    const streams = (await probeStreams(out)).streams;
+    const v = streams.find((s) => s.codec_type === "video");
+    expect(v).toBeTruthy();
+    expect(v!.codec_name).toBe("h264");
+  });
 });

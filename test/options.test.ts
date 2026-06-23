@@ -10,10 +10,11 @@ const meta = parseFfprobe(JSON.stringify({
 }), 1000);
 
 describe("allowedOptions", () => {
-  it("lists all 6 presets and resolution choices", () => {
+  it("lists all 9 presets and resolution choices", () => {
     const opts = allowedOptions(meta);
     expect(opts.presets.map((p) => p.id)).toContain("mp4_h264");
-    expect(opts.presets).toHaveLength(6);
+    expect(opts.presets.map((p) => p.id)).toContain("shopee");
+    expect(opts.presets).toHaveLength(10);
     expect(opts.resolutions).toContain(720);
   });
 });
@@ -24,10 +25,26 @@ describe("resolveTarget", () => {
     expect(t.container).toBe("mp4");
     expect(t.codec).toBe("h264");
     expect(t.height).toBe(720);
+    expect(t.aspectRatio).toBe("keep");
+    expect(t.sharpen).toBe("none");
   });
   it("supports 'keep' resolution", () => {
     const t = resolveTarget({ preset: "webm_vp9", resolution: "keep" }, meta, cfg);
     expect(t.height).toBe("keep");
+    expect(t.aspectRatio).toBe("keep");
+    expect(t.sharpen).toBe("none");
+  });
+  it("resolves aspect ratio, sharpening, fps, and bitrateMbps options", () => {
+    const t = resolveTarget(
+      { preset: "shopee", resolution: "1080", aspectRatio: "916_blur", sharpen: "light", fps: "60", bitrateMbps: "20" },
+      meta,
+      cfg,
+    );
+    expect(t.preset).toBe("shopee");
+    expect(t.aspectRatio).toBe("916_blur");
+    expect(t.sharpen).toBe("light");
+    expect(t.fps).toBe(60);
+    expect(t.bitrateMbps).toBe(20);
   });
   it("rejects an unknown preset", () => {
     expect(() => resolveTarget({ preset: "evil", resolution: "720" }, meta, cfg)).toThrow(/unknown format/i);

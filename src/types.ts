@@ -13,7 +13,8 @@ export interface VideoMetadata {
 export type Container = "mp4" | "mkv" | "webm" | "mov" | "gif";
 export type Codec = "h264" | "h265" | "vp9" | "gif";
 export type PresetId =
-  | "mp4_h264" | "mp4_h265" | "mkv_h265" | "webm_vp9" | "mov_h264" | "gif";
+  | "mp4_h264" | "mp4_h265" | "mkv_h265" | "webm_vp9" | "mov_h264" | "gif"
+  | "shopee" | "tiktok" | "instagram" | "social_all";
 
 export interface PresetSpec {
   id: PresetId;
@@ -30,6 +31,10 @@ export interface ResolvedTarget {
   container: Container;
   codec: Codec;
   height: number | "keep"; // even target height, or keep source
+  aspectRatio: "keep" | "916_blur" | "916_pad" | "916_crop";
+  sharpen: "none" | "light" | "strong";
+  fps: number | "keep";
+  bitrateMbps: number | "auto";
 }
 
 export type JobState = "queued" | "processing" | "done" | "error";

@@ -3,35 +3,162 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Video Converter</title>
+    <title>Premium Video Converter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
+    <div class="background-glow"></div>
     <main>
-      <h1>Video Converter</h1>
-      <p class="note">Files are not stored. Your result is deleted after download or ~30 minutes.</p>
-      <div id="drop" class="drop">Drag a video here, or <label class="link">browse<input id="file" type="file" accept="video/*" hidden /></label> (max 200&nbsp;MB)</div>
-      <section id="detected" hidden></section>
-      <section id="options" hidden>
-        <label>Format
-          <select id="preset"></select>
-        </label>
-        <label>Resolution
-          <select id="resolution"></select>
-        </label>
-        <p id="upscaleWarning" class="warn" hidden>Enlarging adds size, not real detail.</p>
-        <p class="note">Conversion may take from a few seconds to a few minutes.</p>
-        <button id="convert">Convert</button>
-      </section>
-      <section id="progress" hidden>
-        <div class="bar"><div id="fill"></div></div>
-        <p id="status"></p>
-      </section>
-      <section id="result" hidden>
-        <a id="download" class="button">Download</a>
-        <button id="again">Convert again (same file)</button>
-      </section>
-      <p id="error" class="error" hidden></p>
+      <header>
+        <h1>Premium Video Converter</h1>
+        <p class="tagline">Optimize, upscale, and format your videos for Shopee, TikTok, Instagram & more.</p>
+      </header>
+
+      <div class="card">
+        <p class="note info-banner">Files are not stored. Results are automatically deleted after download or 30 minutes.</p>
+        
+        <div id="drop" class="drop">
+          <div class="drop-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+            </svg>
+          </div>
+          <div class="drop-text">Drag a video here, or <label class="link">browse<input id="file" type="file" accept="video/*" hidden /></label></div>
+          <div class="drop-sub">Max file size: 200 MB</div>
+        </div>
+
+        <section id="fileInfo" hidden class="file-info-bar">
+          <div class="file-info-content">
+            <div class="file-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z" />
+              </svg>
+            </div>
+            <div class="file-details">
+              <span id="fileName" class="file-name"></span>
+              <span id="fileSizeText" class="file-size-text"></span>
+            </div>
+          </div>
+          <button type="button" id="changeFile" class="change-file-btn">Ganti File</button>
+        </section>
+
+        <div id="toast" class="upload-toast" hidden></div>
+
+        <section id="detected" hidden class="metadata-badge"></section>
+
+        <section id="options" hidden class="options-form">
+          <div class="tabs-container">
+            <div class="tabs">
+              <button type="button" class="tab-btn active" id="tabVideo">video</button>
+              <button type="button" class="tab-btn" id="tabGif">GIF</button>
+            </div>
+            <div class="top-actions">
+              <div class="preset-select-wrapper" id="presetPillWrapper">
+                <select id="preset"></select>
+              </div>
+              <button id="convert" class="export-btn">Ekspor</button>
+            </div>
+          </div>
+
+          <!-- Video Options Panel -->
+          <div id="videoPanel" class="panel-content">
+
+            <!-- Resolution Slider -->
+            <div class="slider-group">
+              <div class="slider-header">
+                <span class="slider-title">Resolusi <span class="help-icon">?</span></span>
+                <span class="slider-desc-text" id="resolutionDesc">Gunakan resolusi asli video</span>
+              </div>
+              <div class="range-wrapper">
+                <input type="range" id="resolutionSlider" min="0" max="5" step="1" value="0" class="custom-range" />
+                <div class="range-ticks">
+                  <span>Auto</span>
+                  <span>480p</span>
+                  <span>720p</span>
+                  <span>1080p<span class="gem-tick">💎</span></span>
+                  <span>2k<span class="purple-tick">💜</span></span>
+                  <span>4k<span class="purple-tick">💜</span></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Frame Rate Slider -->
+            <div class="slider-group">
+              <div class="slider-header">
+                <span class="slider-title">Tingkat bingkai</span>
+                <span class="slider-desc-text" id="fpsDesc">Pertahankan frame rate asli bawaan video</span>
+              </div>
+              <div class="range-wrapper">
+                <input type="range" id="fpsSlider" min="0" max="5" step="1" value="0" class="custom-range" />
+                <div class="range-ticks">
+                  <span>Asli</span>
+                  <span>24</span>
+                  <span>25</span>
+                  <span>30</span>
+                  <span>50</span>
+                  <span>60</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bitrate Slider -->
+            <div class="slider-group">
+              <div class="slider-header">
+                <span class="slider-title">Bitrate (Mbps)</span>
+                <span class="slider-desc-text" id="bitrateDesc">Gunakan bitrate rekomendasi otomatis (CRF)</span>
+              </div>
+              <div class="range-wrapper">
+                <input type="range" id="bitrateSlider" min="0" max="5" step="1" value="0" class="custom-range" />
+                <div class="range-ticks">
+                  <span>Auto</span>
+                  <span>5</span>
+                  <span>10</span>
+                  <span>20</span>
+                  <span>50</span>
+                  <span>100</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Layout Format Selection -->
+            <div class="form-row" id="layoutRow">
+              <label for="aspectRatio" class="row-label">Tata Letak (Layout)</label>
+              <select id="aspectRatio" class="custom-select">
+                <option value="keep">Keep original aspect ratio</option>
+                <option value="916_blur">Vertical 9:16 (Blurred Background)</option>
+                <option value="916_pad">Vertical 9:16 (Black Padding / Fit)</option>
+                <option value="916_crop">Vertical 9:16 (Crop Center)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Hidden traditional elements for API mappings -->
+          <select id="resolution" hidden></select>
+          <select id="sharpen" hidden></select>
+
+          <!-- Estimation & Warning footer -->
+          <div class="footer-info">
+            <div id="sizeEstimate" class="size-estimate">Perkiraan ukuran file: -- MB</div>
+            <p id="upscaleWarning" class="warn" hidden>Peringatan: Memperbesar resolusi menambah ukuran file, bukan detail asli.</p>
+            <p class="note footnote">Proses konversi memerlukan waktu beberapa detik hingga beberapa menit tergantung spesifikasi.</p>
+          </div>
+        </section>
+
+        <section id="progress" hidden class="progress-container">
+          <div class="bar"><div id="fill"></div></div>
+          <p id="status">Starting…</p>
+        </section>
+
+        <section id="result" hidden class="result-actions">
+          <a id="download" class="button download-btn">Download Result</a>
+          <button id="again" class="secondary-btn">Convert Again (same file)</button>
+        </section>
+
+        <p id="error" class="error" hidden></p>
+      </div>
     </main>
     <script type="module" src="./main.ts"></script>
   </body>
